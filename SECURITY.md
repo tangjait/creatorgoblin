@@ -16,11 +16,13 @@ Push protection blocks a push that contains a known token shape. The gitleaks ch
 
 The credential this project can use for git push cannot change branch rules. For `main`:
 
-1. Open https://github.com/tangjait/creatorgoblin/settings/branches
-2. Add a rule for `main`.
-3. Require a pull request before merging.
-4. Require the **check** status check to be green.
-5. Do not allow force pushes.
+1. Open the setup pull request and let CI finish once, so the check exists.
+2. Open https://github.com/tangjait/creatorgoblin/settings/branches
+3. Add a rule for `main`.
+4. Require a pull request before merging. Approving reviews are optional. You are the only writer.
+5. Require the status check `check` (shown as `CI / check`) to be green.
+6. Do not allow force pushes.
+7. Under https://github.com/tangjait/creatorgoblin/settings, allow squash merges. Squash is the merge this repo uses.
 
 ## If a secret is pushed
 
