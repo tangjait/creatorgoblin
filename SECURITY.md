@@ -10,15 +10,11 @@ Passwords and API tokens do not belong in git. Production values live in Cloudfl
 
 ## What to turn on in GitHub
 
-These are repo settings. They are not stored in the code, and this project cannot flip them without admin API access that may not be available from a script.
-
-1. Open https://github.com/tangjait/creatorgoblin/settings/security_analysis
-2. Enable **Secret scanning**.
-3. Enable **Push protection**.
+Secret scanning and push protection are already enabled on this public repo. Confirm them here if you want to see the switches: https://github.com/tangjait/creatorgoblin/settings/security_analysis
 
 Push protection blocks a push that contains a known token shape. The gitleaks check in CI is the same idea, run after the push.
 
-Also, for `main`:
+The credential this project can use for git push cannot change branch rules. For `main`:
 
 1. Open https://github.com/tangjait/creatorgoblin/settings/branches
 2. Add a rule for `main`.

@@ -1,0 +1,30 @@
+name: Open setup pull request
+
+# One shot. Removed once the pull request exists.
+# Git push from this environment can write code, and cannot open a pull request.
+on:
+  push:
+    branches: [cursor/commit-and-secret-safety-522d]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          head=cursor/commit-and-secret-safety-522d
+          existing=$(gh pr list --repo tangjait/creatorgoblin --head "$head" --base main --state open --json url --jq '.[0].url // empty')
+          if [ -n "$existing" ]; then
+            echo "PR_URL=$existing"
+            exit 0
+          fi
+          url=$(gh pr create --repo tangjait/creatorgoblin --base main --head "$head" --title "ci: add secret scanning, CI, and commit conventions" --body-file .github/SETUP_PR_BODY.md)
+          echo "PR_URL=$url"
