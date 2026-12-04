@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@import "@fontsource/outfit/400.css";
+@import "@fontsource/outfit/500.css";
+@import "@fontsource/outfit/600.css";
+@import "@fontsource/fraunces/500.css";
+@import "@fontsource/fraunces/600.css";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", "Iowan Old Style", Palatino, serif;
+}
+
+:root {
+  color-scheme: dark;
+  --canvas: #101612;
+  --panel: #171e19;
+  --ink: #f3f6ef;
+  --mut: #a8b5aa;
+  --line: #2c382f;
+  --glow: #d6f25c;
+  --onpri: #14210a;
+  --navon: #243028;
+  --field: #121815;
+  --danger: #ff6b5c;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --sidebar: 240px;
+  --top: 60px;
+}
+
+html.light {
+  color-scheme: light;
+  --canvas: #f3f1ea;
+  --panel: #fffdf8;
+  --ink: #17211a;
+  --mut: #5c6b60;
+  --line: #ddd8cc;
+  --glow: #146c3a;
+  --onpri: #f7f6f1;
+  --navon: #e4efc8;
+  --field: #fffdf8;
+  --danger: #c62828;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: color-mix(in srgb, var(--glow) 35%, transparent); }
+:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+button, a { -webkit-tap-highlight-color: transparent; }
+
+.num { font-variant-numeric: tabular-nums; }
+.display { font-family: var(--font-display); font-weight: 560; letter-spacing: -0.03em; }
+
+@keyframes sheen {
+  from { background-position: 0% 50%; }
+  to { background-position: 200% 50%; }
+}
+.mark-sheen {
+  background-image: linear-gradient(100deg, var(--glow) 0%, var(--glow) 40%, #f7f7e4 50%, var(--glow) 60%, var(--glow) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sheen 7s linear infinite;
+}
+
+@keyframes trace {
+  to { --a: 360deg; }
+}
+@property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.traced {
+  background:
+    linear-gradient(var(--panel), var(--panel)) padding-box,
+    conic-gradient(from var(--a), transparent 30%, var(--glow) 50%, transparent 70%) border-box;
+  border: 1px solid transparent;
+  animation: trace 4.5s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark-sheen, .traced { animation: none; }
+  .mark-sheen { color: var(--glow); background: none; }
+  .traced { border-color: var(--glow); }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
