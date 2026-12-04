@@ -23,16 +23,19 @@ if [ "${1:-}" = "--reset" ] || [ ! -f "$DIR/ready" ]; then
   echo "Local database is empty on purpose. Sample inbox numbers live only in scripts/preview.sh."
 fi
 if [ ! -f .dev.vars ]; then
-  cat > .dev.vars <<'EOF'
-ADMIN_PASSWORD=goblin-local
-REVIEW_PASSWORD=goblin-review
-INBOUND_SECRET=dev
-META_VERIFY_TOKEN=dev
-META_APP_SECRET=dev-app-secret
-ANTHROPIC_API_KEY=dev
-AGENT_SYNC_TOKEN=dev-sync-token
+  pw="$(openssl rand -hex 8)"
+  token="$(openssl rand -hex 16)"
+  cat > .dev.vars <<EOF
+ADMIN_PASSWORD=${pw}
+REVIEW_PASSWORD=$(openssl rand -hex 8)
+INBOUND_SECRET=$(openssl rand -hex 16)
+META_VERIFY_TOKEN=$(openssl rand -hex 16)
+META_APP_SECRET=$(openssl rand -hex 16)
+ANTHROPIC_API_KEY=
+AGENT_SYNC_TOKEN=${token}
 EOF
-  echo "Created .dev.vars. Studio password: goblin-local. Agent token: dev-sync-token."
+  echo "Created .dev.vars (gitignored)."
+  echo "Studio password: ${pw}"
+  echo "Agent token: ${token}"
 fi
-grep -q '^AGENT_SYNC_TOKEN=.' .dev.vars || echo 'AGENT_SYNC_TOKEN=dev-sync-token' >> .dev.vars
 exec npx wrangler dev --local --ip 0.0.0.0 --port "${PORT:-44731}" --persist-to "$DIR"

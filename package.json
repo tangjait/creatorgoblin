@@ -14,7 +14,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "predeploy": "npm run build:web && node scripts/setup.mjs preflight",
-    "postinstall": "node scripts/setup.mjs prepare"
+    "postinstall": "node scripts/setup.mjs prepare",
+    "prepare": "husky"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.3.0",
@@ -22,7 +23,10 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261028.1",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@types/node": "^26.6.6",
+    "husky": "^9.1.7",
     "typescript": "^7.0.2",
     "vitest": "^5.0.5",
     "wrangler": "^4.154.0"
@@ -34,6 +38,6 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/jasonc00person/fewchat.git"
+    "url": "https://github.com/tangjait/creatorgoblin.git"
   }
 }
