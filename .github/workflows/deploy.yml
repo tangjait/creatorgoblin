@@ -1,0 +1,35 @@
+name: Deploy
+
+# Manual only. This workflow does not run on push or on a merged pull request.
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Install the studio
+        run: npm --prefix web ci
+
+      - name: Build wrangler.jsonc from fewchat.config.json
+        run: node scripts/setup.mjs prepare
+
+      - name: Build the studio
+        run: npm run build:web
+
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

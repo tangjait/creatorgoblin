@@ -30,12 +30,7 @@ bash scripts/studio.sh
 
 That builds the studio, applies `schema.sql` and `migrations/` to a throwaway local D1 (no sample DMs), and runs `wrangler dev` on port **44731**.
 
-Open http://127.0.0.1:44731 and log in with the password in `.dev.vars`. If that file did not exist, the script created it with:
-
-- password `goblin-local`
-- agent token `dev-sync-token`
-
-Those two values are for this machine only. A local database starts empty, so GoblinChat counts are real zeros, not a demo inbox. `bash scripts/preview.sh` still builds FewChat's separate sample console, in its own database, and those numbers are sample.
+Open http://127.0.0.1:44731 and log in with `ADMIN_PASSWORD` from `.dev.vars`. If that file is missing, the script creates it with random local values and prints the password. Copy `.dev.vars.example` when you want to fill the values yourself. A local database starts empty, so GoblinChat counts are real zeros, not a demo inbox. `bash scripts/preview.sh` still builds a separate sample console, in its own database, and those numbers are sample.
 
 ```bash
 npm test          # vitest, including the agent-sync tests
@@ -123,30 +118,31 @@ curl -sS "$ORIGIN/api/sync?since=0" \
 
 `GET /api/goblinchat/summary?days=7` returns live counts (contacts, new contacts, inbound DMs, DM sends, keyword hits, live flows) for an admin session or the agent token. A missing token answers 401. If `AGENT_SYNC_TOKEN` is unset, agent calls answer 503 and write nothing.
 
-## Secrets and bindings
+## Secrets
 
-Do not put secrets in `wrangler.jsonc`. `npm run setup` uploads whatever of these is filled in `.env`.
+Three places, and they do not overlap.
 
-Already on the live Worker. Leave them. Do not rotate them as part of this cutover.
+- **Production** lives in Cloudflare. Set each one with `npx wrangler secret put NAME`. `npm run setup` uploads whatever is filled in `.env`. `.env` is never committed.
+- **CI deploy** uses two GitHub Actions secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The deploy workflow is manual (`workflow_dispatch`). It does not run on push.
+- **Local** is an untracked `.dev.vars`, copied from `.dev.vars.example` (the example values are blank). `bash scripts/studio.sh` writes random local values if the file is missing.
 
-| Secret | Used for |
-| --- | --- |
-| `INBOUND_SECRET` | `POST /manychat` |
-| `ADMIN_PASSWORD` | Console and studio login |
-| `META_VERIFY_TOKEN` | Meta's webhook handshake |
-| `META_APP_SECRET` | Webhook signatures and the session cookie |
-| `ANTHROPIC_API_KEY` | Optional. AI replies and photos |
-| `ALERT_TOPIC` | Optional. ntfy alerts |
-| `SKOOL_AUTH_TOKEN` | Optional |
-| `REVIEW_PASSWORD` | Optional. Read-only reviewer |
-| `MANYCHAT_API_KEY` | Optional. Only if Manychat still sends for this account |
-| `META_UNIFIED_APP_SECRET` | Only if this install is mid-move between Meta logins |
+| Name | Where | What it is |
+| --- | --- | --- |
+| `INBOUND_SECRET` | Cloudflare | `POST /manychat` |
+| `ADMIN_PASSWORD` | Cloudflare, and `.dev.vars` locally | Console and studio login |
+| `META_VERIFY_TOKEN` | Cloudflare | Meta webhook handshake |
+| `META_APP_SECRET` | Cloudflare | Webhook signatures and the session cookie |
+| `ANTHROPIC_API_KEY` | Cloudflare, optional | AI replies and photos |
+| `ALERT_TOPIC` | Cloudflare, optional | ntfy topic |
+| `SKOOL_AUTH_TOKEN` | Cloudflare, optional | Skool reads |
+| `REVIEW_PASSWORD` | Cloudflare, optional | Read-only reviewer login |
+| `MANYCHAT_API_KEY` | Cloudflare, optional | Only if Manychat still sends |
+| `META_UNIFIED_APP_SECRET` | Cloudflare, optional | Only while moving between Meta logins |
+| `AGENT_SYNC_TOKEN` | Cloudflare | `POST /api/updates` and `/api/sync`. `openssl rand -hex 32` |
+| `CLOUDFLARE_API_TOKEN` | GitHub Actions | Manual deploy workflow |
+| `CLOUDFLARE_ACCOUNT_ID` | GitHub Actions | Manual deploy workflow |
 
-New:
-
-| Secret | Used for |
-| --- | --- |
-| `AGENT_SYNC_TOKEN` | `POST /api/updates`, `POST /api/sync`, and the pull. A long random string. `openssl rand -hex 32` |
+Do not rotate the Cloudflare secrets as part of a code deploy. They are already on the live Worker, except `AGENT_SYNC_TOKEN`, which is new.
 
 Bindings. The names stay. The assets binding is the only new one.
 
@@ -174,7 +170,7 @@ The live GoblinChat tree is merged. Picture messages, the email wait, `APP_NAME`
    npx wrangler d1 export fewchat --remote --output fewchat-backup.sql
    ```
 
-2. Put the real `fewchat.config.json` from the live install into this folder (it is gitignored). `npm run setup` rebuilds `wrangler.jsonc` and `src/brand.ts` from `templates/` and that file, and the template now includes the assets binding. Confirm the database id, the queue name `fewchat-send`, the Worker name `fewchat`, and the public URL are the ones Meta already calls.
+2. `fewchat.config.json` in this repo is the live install. `npm run setup` rebuilds `wrangler.jsonc` and `src/brand.ts` from `templates/` and that file. Confirm the database id, the queue name `fewchat-send`, the Worker name `fewchat`, and the public URL are the ones Meta already calls.
 
 3. Add the new secret. An empty token means agents cannot write. Existing secrets stay.
 

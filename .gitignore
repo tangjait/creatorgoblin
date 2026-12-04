@@ -1,24 +1,34 @@
-# Yours: your settings, your passwords, your own page of setup instructions. Never committed.
+# Secrets and local credentials. Never commit these.
 .env
 .env.*
 !.env.example
 .dev.vars
-# This install's answers live in the repo so a deploy rebuilds the same Worker.
-# /fewchat.config.json
+!.dev.vars.example
 /MY-SETUP.md
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# This install's answers (database id, Meta app id). Not a password, but it is this account's config.
+# fewchat.config.json is tracked so a deploy rebuilds the same Worker.
 
 # Built by `npm run setup` from templates/ and fewchat.config.json.
 /wrangler.jsonc
 /src/brand.ts
 
-# The optional AI's script. Copied from templates/ once, then yours to write. Forking to keep your own version in git?
-# Delete these two lines.
+# The optional AI's script. Copied from templates/ once, then yours to write.
 /src/prompt.ts
 /src/knowledge.ts
 
 node_modules/
 web/node_modules/
 web/dist/
+dist/
+out/
+.cache/
 .wrangler/
 .backfill/
 .DS_Store

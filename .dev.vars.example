@@ -1,10 +1,15 @@
-# Local only. `bash scripts/studio.sh` writes .dev.vars if it is missing.
+# Copy to .dev.vars and fill in. .dev.vars is gitignored.
+# `bash scripts/studio.sh` creates .dev.vars with random local values if this copy does not exist yet.
 # Production secrets are set with `wrangler secret put`, never in this file.
 
-ADMIN_PASSWORD=goblin-local
-REVIEW_PASSWORD=goblin-review
-INBOUND_SECRET=dev
-META_VERIFY_TOKEN=dev
-META_APP_SECRET=dev-app-secret
-ANTHROPIC_API_KEY=dev
-AGENT_SYNC_TOKEN=dev-sync-token
+INBOUND_SECRET=
+ADMIN_PASSWORD=
+REVIEW_PASSWORD=
+META_VERIFY_TOKEN=
+META_APP_SECRET=
+ANTHROPIC_API_KEY=
+ALERT_TOPIC=
+SKOOL_AUTH_TOKEN=
+MANYCHAT_API_KEY=
+META_UNIFIED_APP_SECRET=
+AGENT_SYNC_TOKEN=
