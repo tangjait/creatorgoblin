@@ -38,8 +38,9 @@
     // older Instagram login. Setup fills it in.
     "META_LOGIN_CONFIG_ID": ""
   },
-  // creatorgoblin studio. `npm run build:web` fills web/dist. The Worker still handles every request first,
-  // including /meta, so a missing asset can never swallow a webhook.
+  // One assets directory: the studio build. `npm run build:web` copies public/ into it
+  // (profile.jpg and anything else a flow sends as "/file"). The Worker still handles every
+  // request first, including /meta, so a missing file cannot swallow a webhook.
   "assets": {
     "directory": "./web/dist",
     "binding": "ASSETS",

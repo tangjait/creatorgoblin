@@ -1,4 +1,4 @@
-# SETUP.md: from this folder to a live FewChat
+# SETUP.md: from this folder to a live GoblinChat
 
 **If you're a person:** you don't need this page. Run `npm run setup` and follow it. The README has the short version.
 
@@ -8,7 +8,7 @@
 
 - **`npm run setup` does the work.** Don't run wrangler commands by hand, don't edit `wrangler.jsonc` or `src/brand.ts` (they are built from `templates/` and `fewchat.config.json`), and don't re-implement its steps. If it stops, it says why and what to do; fix that and run it again. It always continues where it left off.
 - **Secrets never go in chat.** The user pastes them into `.env` themselves. Never `cat .env`, never read `MY-SETUP.md` aloud (it holds their console password): tell the user to open it.
-- **Never use `--replace`** unless the user says the existing Worker is an old FewChat of theirs.
+- **Never use `--replace`** unless the user says the existing Worker is an old GoblinChat of theirs.
 - You can't answer the script's questions as it runs, so pass the answers as flags (below). Run by an agent, it never asks: it pauses, prints what it needs, and exits.
 
 ## 0. Before you start
@@ -18,7 +18,7 @@ Check, and help with whatever is missing:
 - `node -v` is 22 or newer. If not: nodejs.org, the LTS installer, then reopen the terminal.
 - They have an **Instagram professional account** (Business or Creator). In the Instagram app: Settings → Account type and tools → Switch to professional account. Free.
 - They have a **Facebook account** they can log in to (for Meta's developer site).
-- A **Cloudflare account** is created during setup if they don't have one. Setting up and trying FewChat is free; real use needs Workers Paid, $5 a month. Tell them now, so it isn't a surprise later.
+- A **Cloudflare account** is created during setup if they don't have one. Setting up and trying GoblinChat is free; real use needs Workers Paid, $5 a month. Tell them now, so it isn't a surprise later.
 
 ## 1. Three answers
 
@@ -38,13 +38,13 @@ npm run setup -- --handle=<username> --business="<name>" --email=<email>
 
 Add `--website=<site>` and `--link=<https link>` if they gave them.
 
-A browser tab opens for Cloudflare: tell them to sign in (or create a free account) and click **Allow**. Then setup creates the database and queue, builds the tables, makes their passwords, puts FewChat live, and writes `MY-SETUP.md`. It pauses at "Waiting on the Meta app".
+A browser tab opens for Cloudflare: tell them to sign in (or create a free account) and click **Allow**. Then setup creates the database and queue, builds the tables, makes their passwords, puts GoblinChat live, and writes `MY-SETUP.md`. It pauses at "Waiting on the Meta app".
 
 If it pauses earlier:
 
 - **More than one Cloudflare account**: it lists them. Ask which, run again with `--account=<id>`.
 - **No workers.dev address yet** (brand-new Cloudflare accounts): they pick a subdomain once at dash.cloudflare.com → Workers & Pages. Then run setup again.
-- **A Worker with this name already exists**: ask whether it's an old FewChat of theirs. If not, run again with `--name=fewchat-2`.
+- **A Worker with this name already exists**: ask whether it's an old GoblinChat of theirs. If not, run again with `--name=fewchat-2`.
 - **Anything about their plan**: Workers Paid, $5 a month, at dash.cloudflare.com → Workers & Pages → Plans.
 
 ## 3. The Meta app (you click when you can, they sign in)
@@ -58,7 +58,7 @@ If it pauses earlier:
 - **A new Facebook Page**, only if the Instagram account has none to link (step 3): ask what to call it, then create it once they've said yes. Linking a Page they already have is a click you do.
 - **Accepting the tester invite** inside Instagram (step 9): you add the tester on Meta's side; the Accept is on their Instagram account, so they click it, or you do only after they've said yes to exactly that.
 - **The App secret**: they paste it into `.env` after `META_APP_SECRET=` (you run setup, so nothing prompts them; if they run `npm run setup` in their own terminal, it asks with the input hidden). Don't read it off the page yourself. The App ID and Configuration ID aren't secret: read them and pass them as `--app-id` / `--config-id`.
-- **Meta's final sharing screen** (business portfolio, Page, Instagram account, Confirm) when they log in to FewChat: it grants access to their account, so they click it, or you do only after they've said yes to exactly that.
+- **Meta's final sharing screen** (business portfolio, Page, Instagram account, Confirm) when they log in to GoblinChat: it grants access to their account, so they click it, or you do only after they've said yes to exactly that.
 
 You don't set the webhook: `npm run setup` sets it through Meta's API once it has the App ID and secret (Unified login apps), after waiting for the new address to answer. If Meta ever refuses, run setup again; if it keeps refusing, the user sets it by hand (API setup with Unified login → 3. Configure webhooks) and copies the verify token themselves from the `META_VERIFY_TOKEN=` line in `.env` (don't repeat it in chat). On an older Instagram-login app the webhook is step 5 and the verify token is in `MY-SETUP.md`: the user copies it from there.
 
@@ -80,7 +80,7 @@ The steps (Unified login), so you can answer questions (in every address, `<url>
 
 The webhook isn't a step: setup sets it (`connectWebhook` in `scripts/setup.mjs`, `POST /<app id>/subscriptions` with the app's own token), and `npm run check` confirms it points at their address. If Meta refuses, setup prints the manual way (API setup with Unified login → 3. Configure webhooks).
 
-**The Page: every install links one and shares it at login.** Two things depend on it. (1) DMs arriving: at login Meta asks for a business portfolio, a Page (Meta marks it optional; for FewChat it isn't) and the Instagram account. If the Instagram account is linked to a Facebook Page and that Page isn't shared, comments still arrive by webhook but DMs never do (Meta documents this as a temporary limitation; confirmed live 2026-11-27); the missed-DM sync records them a minute late, so automations and the AI answer late. (2) Meta's limits: FewChat sends every message through the Page, which Meta counts on the Page's own budget. With no Page shared, messages come out of the Meta app's own budget, about 200 calls an hour for a one-user app, and a busy post runs into "Application request limit reached" (code 4) within minutes. `npm run check` has a line for it ("Your Facebook Page is shared"). Fix when it's missing: link a Page (step 3), log in again at `<url>/auth/start` and share it.
+**The Page: every install links one and shares it at login.** Two things depend on it. (1) DMs arriving: at login Meta asks for a business portfolio, a Page (Meta marks it optional; for GoblinChat it isn't) and the Instagram account. If the Instagram account is linked to a Facebook Page and that Page isn't shared, comments still arrive by webhook but DMs never do (Meta documents this as a temporary limitation; confirmed live 2026-11-27); the missed-DM sync records them a minute late, so automations and the AI answer late. (2) Meta's limits: GoblinChat sends every message through the Page, which Meta counts on the Page's own budget. With no Page shared, messages come out of the Meta app's own budget, about 200 calls an hour for a one-user app, and a busy post runs into "Application request limit reached" (code 4) within minutes. `npm run check` has a line for it ("Your Facebook Page is shared"). Fix when it's missing: link a Page (step 3), log in again at `<url>/auth/start` and share it.
 
 The older steps (Instagram login):
 
@@ -113,7 +113,7 @@ On a computer (the button isn't shown on phones). With a browser tool, open the 
 1. Open `<url>/login` and click **Log in with Instagram**.
 2. Log in as the account they gave in step 1 and approve. On a Unified login app, Meta asks which assets to share: their business portfolio, **the Facebook Page the Instagram account is linked to** (step 3; Meta marks it optional, pick it anyway), and that Instagram account only. The first sign-in connects the account; any other Instagram account is turned away.
 
-If Meta shows an error instead, it names the cause (the redirect URL from step 5, or the tester invite: step 9, older apps step 8). FewChat's own errors say what to fix ("Meta didn't share an Instagram account" = `business_management` is missing from the configuration). They can always get in with the password from `MY-SETUP.md` on the same page, then click **Connect Instagram** at the top left.
+If Meta shows an error instead, it names the cause (the redirect URL from step 5, or the tester invite: step 9, older apps step 8). GoblinChat's own errors say what to fix ("Meta didn't share an Instagram account" = `business_management` is missing from the configuration). They can always get in with the password from `MY-SETUP.md` on the same page, then click **Connect Instagram** at the top left.
 
 Then run:
 
@@ -132,7 +132,7 @@ From a **second** Instagram account (a friend's or a spare; a message to yoursel
 
 Done = both worked. Show them where things are: the console address, `MY-SETUP.md`, `npm run check`, `npm run update`.
 
-Then the plan: if their Cloudflare account is still on the free plan, tell them FewChat needs Workers Paid ($5 a month) before they rely on it or move automations over from another tool: dash.cloudflare.com → Workers & Pages → Plans. On the free plan Cloudflare cuts each background run off after 10 milliseconds of processing, so delays longer than 15 seconds, follow-ups, retries, broadcasts and phone alerts stop working.
+Then the plan: if their Cloudflare account is still on the free plan, tell them GoblinChat needs Workers Paid ($5 a month) before they rely on it or move automations over from another tool: dash.cloudflare.com → Workers & Pages → Plans. On the free plan Cloudflare cuts each background run off after 10 milliseconds of processing, so delays longer than 15 seconds, follow-ups, retries, broadcasts and phone alerts stop working.
 
 ## 6. Offer the extras, one question each
 

@@ -4,7 +4,7 @@ The studio for TJ's content operation: TriggerGoblin (AI content and ads for fit
 
 One Cloudflare Worker. The React studio is the shell. GoblinChat, the Instagram DM automation, stays inside it: same webhook, same queue, same D1 database, same Durable Object. The console is restyled and framed by the studio instead of living as a separate site.
 
-GoblinChat is [FewChat](https://github.com/jasonc00person/fewchat) `5633d16` (2026-12-03), MIT. The engine docs are in [docs/GOBLINCHAT.md](docs/GOBLINCHAT.md), [SETUP.md](SETUP.md) and [CLAUDE.md](CLAUDE.md). This README is the studio and the cutover.
+GoblinChat is [FewChat](https://github.com/jasonc00person/fewchat) `5633d16` (2026-12-03), MIT, plus the production edits from the live tree: picture messages, the email wait, `APP_NAME`, the line-drawing goblin, and `public/profile.jpg`. The engine docs are in [docs/GOBLINCHAT.md](docs/GOBLINCHAT.md), [SETUP.md](SETUP.md) and [CLAUDE.md](CLAUDE.md). This README is the studio and the cutover. `fewchat.config.json` is the live install (Worker `fewchat`, D1, Meta app, @tjkaizen).
 
 ## Why one Worker
 
@@ -166,7 +166,7 @@ Cron stays every minute. The queue consumer is unchanged.
 
 Do this from the machine that already deploys `fewchat`. Do not rename the Worker. Do not create a second D1. Do not edit the `v1` Durable Object migration.
 
-The attached GoblinChat archive was not on disk in the build environment, so this tree is upstream FewChat `5633d16` plus the studio. **Before you deploy, diff this `src/` against the tree that is live.** If production has commits that are not in `5633d16`, keep those commits. Deploying this blindly would roll them back. The webhook code path is the upstream one.
+The live GoblinChat tree is merged. Picture messages, the email wait, `APP_NAME`, the goblin mark, `public/profile.jpg`, and `fewchat.config.json` are in this repo. A deploy does not drop them. Diff once more only if the live Worker changed after the archive was taken.
 
 1. Export the database. This is the rollback copy of the rows, not a substitute for a code rollback.
 
@@ -208,7 +208,8 @@ Rollback: Workers → `fewchat` → Deployments → roll back to the previous ve
 
 ## Risks
 
-- **Source drift.** The live fork may not be `5633d16`. Diff before the deploy. That is the risk that can change send behavior. The studio files (`src/hub.ts`, `web/`, `migrations/hub.sql`) do not.
+- **One assets directory.** Flow pictures in `public/` are copied into `web/dist` at build time, because a Worker has a single assets binding. `run_worker_first` still lets `/meta` win. A path with a file extension that the router does not own is served from that build (`/profile.jpg`).
+- **Source drift.** The archive is merged. The remaining risk is a live edit made after that archive. The studio files (`src/hub.ts`, `web/`, `migrations/hub.sql`) do not change sends.
 - **A bug in the new router.** `/meta` is matched before the studio, and the test suite (332 tests, including webhook signatures and the new sync tests) is the check. A failed `npm run deploy` does not replace the live script.
 - **Assets.** If `web/dist` is missing, wrangler fails before upload. The predeploy script builds it.
 - **Durable Object.** Do not publish a new migration for `LiveHub`. A new class migration would drop the inbox sockets' object.

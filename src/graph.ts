@@ -17,6 +17,7 @@ export interface Button {
 }
 export interface Bubble {
   text: string;
+  image?: string; // optional picture sent just before this text: an https:// link, or /file.png from the Worker's public/ folder
   buttons: Button[];
 }
 export interface QuickReply {
@@ -26,6 +27,7 @@ export interface QuickReply {
 export interface MessageData {
   bubbles: Bubble[];
   quick_replies: QuickReply[]; // under the last bubble
+  expect?: "email"; // wait here for a typed reply that holds an email address; its Next Step runs once one arrives (src/flows.ts handleEmailReply)
 }
 export interface Rule {
   field: "tag" | "stage" | "keyword" | "follows" | "paused";
@@ -63,7 +65,7 @@ export interface TriggerCfg {
 }
 // The When... card can hold more than one trigger: `trigger` is the main one (stored in the triggers row's own
 // columns, and the comment trigger whenever there is one), `more` the others: DM keywords, story replies, mentions.
-// Each extra has an id that runs started by it carry (flow_starts.via; the main one is "main"). `auto` = FewChat
+// Each extra has an id that runs started by it carry (flow_starts.via; the main one is "main"). `auto` = GoblinChat
 // added it itself (a DM keyword while Instagram was refusing the comment DMs, src/comments.ts).
 export interface ExtraTrigger extends TriggerCfg {
   id: string;
@@ -98,10 +100,12 @@ function cleanData(kind: Kind, d: any): any {
   switch (kind) {
     case "message":
       return {
+        ...(d.expect === "email" ? { expect: "email" as const } : {}),
         bubbles: arr(d.bubbles)
           .slice(0, 10)
           .map((b: any, i) => ({
             text: str(b?.text, 1000),
+            ...(typeof b?.image === "string" && b.image.trim() ? { image: str(b.image, 2000).trim() } : {}),
             buttons: arr(b?.buttons)
               .slice(0, 3)
               .map((x: any, j) => {
@@ -240,6 +244,7 @@ export function validate(g: Graph): string[] {
     const name = `Send Message #${n}`;
     if (!d.bubbles.length || d.bubbles.every((b) => !b.text.trim())) out.push(`${name}: add some text.`);
     d.bubbles.forEach((b, i) => {
+      if (b.image && !/^(https:\/\/|\/[^/])/.test(b.image)) out.push(`${name}: the image for text ${i + 1} must be an https:// link or a /file from the public folder.`);
       if (b.buttons.length && b.text.length > 640) out.push(`${name}: text ${i + 1} is over 640 characters (Instagram's limit with buttons).`);
       for (const x of b.buttons) {
         if (!x.title.trim()) out.push(`${name}: every button needs a title.`);

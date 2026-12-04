@@ -564,7 +564,7 @@ function card(n) {
     var sent = st.sent || 0, ports = st.ports || {};
     body.push(statsRow([[fmt(sent), "Sent"], [pct(st.opened || 0, sent), "Opened"], [pct(st.clicked || 0, sent), "Clicked"]]));
     d.bubbles.forEach(function (b) {
-      body.push(h("div", { class: "bb" }, [h("div", { class: "tx" }, richText(b.text))].concat(b.buttons.map(function (x) {
+      body.push(h("div", { class: "bb" }, [b.image ? h("div", { class: "tx", text: "picture" }) : null, h("div", { class: "tx" }, richText(b.text))].concat(b.buttons.map(function (x) {
         return h("div", { class: "bt" }, [x.title || "Button", x.url !== undefined ? h("span", { icon: "link" }) : null, sent ? h("small", { text: "CTR " + pct(ports[x.id] || 0, sent) }) : null, x.url === undefined ? port(n.id, x.id) : null]);
       }))));
     });
@@ -1001,7 +1001,7 @@ function triggerForm() {
     });
   }
   out.push(lbl(list.length > 1 ? "Trigger " + (list.map(function (x) { return x.id; }).indexOf(curTrig) + 1) + " of " + list.length : "When…"), pick(t.source, opts, function (v) { setSource(t, v); }));
-  if (t.auto) out.push(h("p", { class: "hint", text: "FewChat added this when Instagram started refusing this post's comment DMs, because the public reply tells people to DM the keyword. It only answers a DM that is just this word, not a sentence with the word in it. Remove it if you don't want it." }));
+  if (t.auto) out.push(h("p", { class: "hint", text: "GoblinChat added this when Instagram started refusing this post's comment DMs, because the public reply tells people to DM the keyword. It only answers a DM that is just this word, not a sentence with the word in it. Remove it if you don't want it." }));
   if (t.source === "dm") out.push(h("p", { class: "hint", text: "A DM keyword can start only one live automation, so the same word can't be on two." }));
   if (t.source === "comment" || t.source === "dm" || t.source === "story") {
     out.push(lbl("Keywords"), inp(t.keyword === "*" && t.source !== "story" ? "*" : t.keyword, function (v) { t.keyword = v; }, { placeholder: "guide, ai   (* = anything)" }));
@@ -1041,6 +1041,7 @@ function messageForm(n) {
     var g = h("div", { class: "grp" }, [
       h("div", { class: "rw" }, [lbl("Text " + (i + 1), cnt), d.bubbles.length > 1 ? xBtn(function () { d.bubbles.splice(i, 1); }, "Remove this text") : null]),
       ta,
+      inp(b.image || "", function (v) { v = v.trim(); if (v) b.image = v; else delete b.image; }, { placeholder: "Picture sent before this text (optional): https://... or /file.png" }),
       RO ? null : h("button", { class: "lnk", onclick: function () { var p = ta.selectionStart || ta.value.length; b.text = b.text.slice(0, p) + "{{SKOOL_LINK}}" + b.text.slice(p); renderPanel(); changed(false); } }, "+ Skool link")
     ]);
     b.buttons.forEach(function (x, j) {

@@ -17,6 +17,7 @@ import {
   Waypoints,
   type LucideIcon,
 } from "lucide-react";
+import { GoblinMark } from "@/components/goblin-mark";
 import { Dialog, DialogContent } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
@@ -78,15 +79,7 @@ function NavItems({ onPick }: { onPick?: () => void }) {
 }
 
 function Mark() {
-  return (
-    <svg viewBox="0 0 32 32" className="h-7 w-7 text-[var(--glow)]" aria-hidden="true">
-      <path
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M10.2 14.2 8.4 8.2c-.45-1.35.85-2.45 2-1.65L13.6 8.8A7.6 7.6 0 0 1 16 8.2c.8 0 1.6.2 2.4.6l3.2-2.25c1.15-.8 2.45.3 2 1.65l-1.8 6A3.4 3.4 0 0 1 23.6 17c0 3.1-3.2 5.7-7.6 7.4-4.4-1.7-7.6-4.3-7.6-7.4 0-1.15.55-2.15 1.4-2.75.1 0 .1-.05.4-.05zM12.15 16.35a1.45 1.45 0 1 0 .02-.02zm7.55 0a1.45 1.45 0 1 0 .02-.02zM12.3 20.15c1 1.55 6.4 1.55 7.4 0-1.05.7-6.35.7-7.4 0z"
-      />
-    </svg>
-  );
+  return <GoblinMark className="h-7 w-7 text-[var(--glow)]" />;
 }
 
 export function Shell() {

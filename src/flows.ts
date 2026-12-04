@@ -43,6 +43,7 @@ export interface FlowSend {
   mid: string | null;
   clicked_at: number | null;
   tapped_at: number | null;
+  created_at: number;
 }
 
 type Recipient = { id: string } | { comment_id: string };
@@ -179,6 +180,15 @@ export function buildMessage(
   }
   if (quick.length) return { message: { text, quick_replies: quick.map((q) => ({ content_type: "text", ...q })) }, text: shown(quick.map((q) => q.title)), url, urls };
   return { message: { text }, text, url, urls };
+}
+
+// A picture before a text: Instagram's image attachment (a public png/jpg link, 8MB max). "/name.png" is a file in the
+// Worker's public/ folder. Logged in the thread as "[image]", which is also what its echo says, so it isn't taken for the owner.
+async function sendImage(env: FlowEnv, token: string, leadId: string, image: string, now: number): Promise<void> {
+  const url = image.startsWith("/") ? `${ORIGIN}${image}` : image;
+  await markOutgoing(env.DB, leadId, ["[image]"], now);
+  const res = await post(token, { id: leadId }, { attachment: { type: "image", payload: { url } } });
+  await recordBot(env.DB, leadId, "[image]", res.message_id, now).run();
 }
 
 async function post(token: string, recipient: Recipient, message: object): Promise<{ recipient_id?: string; message_id: string }> {
@@ -371,6 +381,7 @@ async function step(run: Run, n: Node): Promise<string | null> {
         }
         let sent: Sent;
         try {
+          if (b.image) await sendImage(run.env, run.token, run.lead, b.image, run.now);
           sent = await sendFlowMessage(run.env, run.token, { id: run.lead }, run.lead, run.t.id, n.id, i, b, i === bubbles.length - 1 ? m.quick_replies : [], run.now);
         } catch (e) {
           if (!RATE_LIMITED.test(String(e)) || run.park === false) throw e;
@@ -379,6 +390,7 @@ async function step(run: Run, n: Node): Promise<string | null> {
         }
         await recordBot(d, run.lead, sent.text, sent.mid, run.now).run();
       }
+      if (m.expect === "email") return null; // waits for their typed reply (handleEmailReply)
       return target(run.g, n.id, "next");
     }
     case "delay": {
@@ -573,6 +585,7 @@ export async function handleInboundFlow(env: Env, token: string, ev: MetaEvent, 
   if (sig?.payload && (await handleTap(env, token, ev.lead_id, sig.payload, now))) return true;
   if (sig?.payload) return false; // a tap that did nothing is still not a keyword message
   if (await startTestRun(env, token, ev.lead_id, sig?.text ?? ev.text, now)) return true;
+  if (await handleEmailReply(env, token, ev.lead_id, sig?.text ?? ev.text, now)) return true;
   const sources = sig?.mention ? ["mention"] : sig?.story ? ["story", "dm"] : ["dm"];
   const text = sig?.text ?? ev.text;
   // Someone whose comment DM Instagram refused (too many new conversations, src/comments.ts) and who DMs that comment's
@@ -604,6 +617,39 @@ export async function handleInboundFlow(env: Env, token: string, ev: MetaEvent, 
   if (!isNew) return false;
   const welcome = await env.DB.prepare(`SELECT id FROM triggers WHERE enabled = 1 AND deleted_at IS NULL AND source = 'welcome' ORDER BY id LIMIT 1`).first<{ id: number }>();
   return welcome ? startFlow(env, token, welcome.id, ev.lead_id, now, text, "main") : false;
+}
+
+// "Wait for an email" (MessageData.expect = "email"): when the newest flow message sent to this person is one that asks for
+// their email, their next typed reply is read here before keyword automations or the AI see it. An email in it is saved
+// as the contact tag "email:<address>" (the text itself is also in the Inbox thread) and the flow carries on from that
+// message's Next Step. Anything else gets one short "try again" (up to 3 times), then the AI/inbox takes over.
+const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,}/i;
+export const findEmail = (text: string): string | null => text.match(EMAIL)?.[0].toLowerCase() ?? null;
+const EMAIL_RETRY = "hmm that doesn't look like an email, try again 🙏";
+const EMAIL_TRIES = 3;
+
+async function handleEmailReply(env: Env, token: string, leadId: string, text: string, now: number): Promise<boolean> {
+  const send = await env.DB.prepare(`SELECT * FROM flow_sends WHERE subscriber_id = ?1 AND status = 'sent' ORDER BY id DESC LIMIT 1`).bind(leadId).first<FlowSend>();
+  if (!send?.node_id || now - send.created_at > DAY_MS) return false;
+  const t = await getTrigger(env.DB, send.trigger_id);
+  if (!live(t)) return false;
+  const g = await loadGraph(env.DB, t);
+  const node = g.nodes.find((x) => x.id === send.node_id);
+  if (node?.kind !== "message" || (node.data as MessageData).expect !== "email") return false;
+  const email = findEmail(text);
+  if (email) {
+    const first = await env.DB.prepare(`INSERT OR IGNORE INTO flow_taps (send_id, port, created_at, done_at) VALUES (?1, 'email', ?2, ?2)`).bind(send.id, now).run();
+    if (!first.meta.changes) return false;
+    await env.DB.prepare(`INSERT OR IGNORE INTO lead_tags (subscriber_id, tag, created_at) VALUES (?1, ?2, ?3)`).bind(leadId, `email:${email}`, now).run();
+    await walk(await makeRun(env, token, t, leadId, now), node.id, "next");
+    return true;
+  }
+  const tries = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM flow_hits WHERE trigger_id = ?1 AND node_id = ?2 AND subscriber_id = ?3 AND port = 'retry'`).bind(t.id, node.id, leadId).first<{ n: number }>())?.n ?? 0;
+  if (tries >= EMAIL_TRIES) return false;
+  await env.DB.prepare(`INSERT INTO flow_hits (trigger_id, node_id, subscriber_id, port, created_at) VALUES (?1, ?2, ?3, 'retry', ?4)`).bind(t.id, node.id, leadId, now).run();
+  const sent = await sendFlowMessage(env, token, { id: leadId }, leadId, t.id, node.id, 99, { text: EMAIL_RETRY, buttons: [] }, [], now);
+  await recordBot(env.DB, leadId, sent.text, sent.mid, now).run();
+  return true;
 }
 
 // Postbacks become lead messages ("[tapped] Send me the link") so the thread shows them and they open the 24h

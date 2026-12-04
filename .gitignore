@@ -3,7 +3,8 @@
 .env.*
 !.env.example
 .dev.vars
-/fewchat.config.json
+# This install's answers live in the repo so a deploy rebuilds the same Worker.
+# /fewchat.config.json
 /MY-SETUP.md
 
 # Built by `npm run setup` from templates/ and fewchat.config.json.

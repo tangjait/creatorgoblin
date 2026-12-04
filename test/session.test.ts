@@ -143,10 +143,10 @@ describe("favicon", () => {
     const env = makeEnv();
     const login = await (await worker.fetch(new Request("https://x/login"), env, ctx)).text();
     expect(login).toContain('<link rel="icon" href="data:image/svg+xml,');
-    expect(decodeURIComponent(login)).toContain("goblin-mark");
+    expect(decodeURIComponent(login)).toContain("goblinchat-mark");
     const ico = await worker.fetch(new Request("https://x/favicon.ico"), env, ctx);
     expect(ico.headers.get("Content-Type")).toBe("image/svg+xml");
-    expect(await ico.text()).toContain("goblin-mark");
+    expect(await ico.text()).toContain("goblinchat-mark");
   });
 });
 

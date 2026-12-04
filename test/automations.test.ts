@@ -772,3 +772,60 @@ describe("more than one trigger on an automation", () => {
     expect((await getT(env, a))!.enabled).toBe(0);
   });
 });
+
+describe("wait for an email reply", () => {
+  const EMAIL_FLOW: Graph = {
+    trigger: { source: "dm", keyword: "guide", media_id: null, public_reply: null },
+    more: [],
+    nodes: [
+      { id: "trigger", kind: "trigger", x: 0, y: 0, data: {} },
+      { id: "m1", kind: "message", x: 380, y: 0, data: { expect: "email", bubbles: [{ text: "whats ur email? just reply w it", buttons: [] }], quick_replies: [] } },
+      { id: "m2", kind: "message", x: 760, y: 0, data: { bubbles: [{ text: "tysm!!", buttons: [] }], quick_replies: [] } },
+    ],
+    edges: [
+      { from: "trigger", port: "next", to: "m1" },
+      { from: "m1", port: "next", to: "m2" },
+    ],
+  };
+
+  it("asks, says try again to a non-email, then saves the email as a tag and carries on", async () => {
+    const env = await connected();
+    const id = await newAutomation(env, "dm");
+    await api(env, `/admin/flows/${id}/draft`, { graph: EMAIL_FLOW });
+    expect((await api(env, `/admin/flows/${id}/publish`, { graph: EMAIL_FLOW })).status).toBe(200);
+    expect(JSON.parse((await getT(env, id))!.draft ?? "null")).toBeNull();
+    await post(env, dm("m1", "guide", "111"));
+    expect(sends().map((c) => textOf(c.body.message))).toEqual(["whats ur email? just reply w it"]); // waits: no tysm yet
+    await post(env, dm("m2", "idk lol", "111"));
+    expect(sends().map((c) => textOf(c.body.message)).at(-1)).toBe("hmm that doesn't look like an email, try again 🙏");
+    await post(env, dm("m3", "it's Jane.Doe+ig@Example.co.uk thanks", "111"));
+    expect(sends().map((c) => textOf(c.body.message)).at(-1)).toBe("tysm!!");
+    expect((await env.DB.prepare(`SELECT tag FROM lead_tags WHERE subscriber_id = '111'`).all()).results).toEqual([{ tag: "email:jane.doe+ig@example.co.uk" }]);
+    const n = sends().length;
+    await post(env, dm("m4", "other@example.com", "111")); // no longer waiting: the email doesn't run it twice
+    expect(sends().length).toBe(n);
+  });
+});
+
+describe("a picture before a text", () => {
+  it("sends the image attachment, then the text; a bad image link blocks Publish", async () => {
+    const env = await connected();
+    const id = await newAutomation(env, "dm");
+    const g: Graph = {
+      trigger: { source: "dm", keyword: "pic", media_id: null, public_reply: null },
+      more: [],
+      nodes: [
+        { id: "trigger", kind: "trigger", x: 0, y: 0, data: {} },
+        { id: "m1", kind: "message", x: 380, y: 0, data: { bubbles: [{ text: "look 👇", buttons: [] }, { text: "done?", image: "/profile.jpg", buttons: [{ id: "ok", title: "done ✅" }] }], quick_replies: [] } },
+      ],
+      edges: [{ from: "trigger", port: "next", to: "m1" }],
+    };
+    expect((await api(env, `/admin/flows/${id}/publish`, { graph: { ...g, nodes: [g.nodes[0], { ...g.nodes[1], data: { ...g.nodes[1].data, bubbles: [{ text: "x", image: "ftp://bad", buttons: [] }] } }] } })).status).toBe(400);
+    expect((await api(env, `/admin/flows/${id}/publish`, { graph: g })).status).toBe(200);
+    await post(env, dm("m1", "pic", "111"));
+    const msgs = sends().map((c) => c.body.message);
+    expect(msgs[0]).toEqual({ text: "look 👇" });
+    expect(msgs[1]).toEqual({ attachment: { type: "image", payload: { url: expect.stringMatching(/\/profile\.jpg$/) } } });
+    expect(textOf(msgs[2])).toBe("done?");
+  });
+});

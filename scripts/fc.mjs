@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// fc: run FewChat's automations from the terminal. Writes go through the console's own endpoints (same validation as
+// fc: run GoblinChat's automations from the terminal. Writes go through the console's own endpoints (same validation as
 // the editor), signed in with ADMIN_PASSWORD from .env; lists read D1 through wrangler. The Worker's address is ORIGIN
 // in src/brand.ts (FEWCHAT_URL in .env overrides it).
 //

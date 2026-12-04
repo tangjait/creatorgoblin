@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// FewChat's installer. One command takes a fresh copy of this folder to a live FewChat on your own Cloudflare account:
+// GoblinChat's installer. One command takes a fresh copy of this folder to a live GoblinChat on your own Cloudflare account:
 //
 //   npm run setup     the guided setup. Safe to run again at any time: it picks up where it stopped.
 //   npm run check     looks at your live install and says, in plain words, what works and what doesn't.
@@ -139,7 +139,7 @@ const BLANK = {
   login_config_id: "",
   url: "",
 };
-// A copy of FewChat from before this installer kept its settings inside wrangler.jsonc and src/brand.ts themselves.
+// A copy of GoblinChat from before this installer kept its settings inside wrangler.jsonc and src/brand.ts themselves.
 // Read them out once, so an older install carries on without answering anything again.
 function adopt() {
   const c = { ...BLANK };
@@ -294,7 +294,7 @@ async function signIn(c) {
   let who = wrangler(["whoami"]);
   if (!who.ok || /not authenticated|not logged in/i.test(who.out)) {
     say("  A browser tab opens now. Sign in to Cloudflare (or create a free account) and click " + bold("Allow") + ".");
-    info("Cloudflare is where FewChat runs. Nothing is charged for signing in.");
+    info("Cloudflare is where GoblinChat runs. Nothing is charged for signing in.");
     wrangler(["login"], { show: true });
     who = wrangler(["whoami"]);
     if (!who.ok || /not authenticated|not logged in/i.test(who.out)) {
@@ -304,13 +304,13 @@ async function signIn(c) {
   ok("Signed in to Cloudflare");
   const list = accounts(who.out);
   if (c.cloudflare_account_id || process.env.CLOUDFLARE_ACCOUNT_ID || list.length <= 1) return;
-  // More than one Cloudflare account on this login: FewChat has to know which one to live in.
+  // More than one Cloudflare account on this login: GoblinChat has to know which one to live in.
   const wanted = flag("account");
   let pick = list.find((a) => a.id === wanted || a.name === wanted);
   if (!pick && TTY) {
     say("  Your login can use more than one Cloudflare account:");
     list.forEach((a, i) => say(`    ${i + 1}. ${a.name}`));
-    const n = await ask("Which one should FewChat run in? Type its number.", { check: (v) => (list[Number(v) - 1] ? null : `Type a number from 1 to ${list.length}.`) });
+    const n = await ask("Which one should GoblinChat run in? Type its number.", { check: (v) => (list[Number(v) - 1] ? null : `Type a number from 1 to ${list.length}.`) });
     pick = list[Number(n) - 1];
   }
   if (!pick) {
@@ -452,7 +452,7 @@ async function deploy(c, label) {
     const hints = [];
     if (/verify your email|email.*verif/i.test(r.out)) hints.push("Cloudflare wants your email address verified first: click the link in the email it sent you, then run `npm run setup` again.");
     if (/durable objects|paid plan|10097|plan/i.test(r.out)) hints.push("If this mentions your plan: dash.cloudflare.com → Workers & Pages → Plans → Workers Paid ($5 a month), then run `npm run setup` again.");
-    throw fail([`Putting FewChat live failed (${label}):`, `      ${reason(r.out)}`, ...hints]);
+    throw fail([`Putting GoblinChat live failed (${label}):`, `      ${reason(r.out)}`, ...hints]);
   }
   const url = r.out.match(/https:\/\/[a-z0-9.-]+\.workers\.dev/i)?.[0] ?? null;
   return url;
@@ -520,19 +520,19 @@ function metaSteps(c) {
   if (c.login === "unified") {
     return [
       `1. Open https://developers.facebook.com/apps and log in with the Facebook account that manages your Instagram. If it asks you to register as a developer, say yes (free).`,
-      `2. Click **Create app**. Name it anything (for example "FewChat"). On **Use cases**, pick **Content management** on the left, then **Manage messaging & content on Instagram**. On **Business**, pick your business portfolio (or make one: it's free). Then **Next** until **Create app**.`,
-      `3. Your Instagram account has to be in that business portfolio **and linked to a Facebook Page in it**. Open https://business.facebook.com/settings → **Accounts → Instagram accounts**. If @${c.instagram_handle} isn't listed, click **Add** (it asks for your Instagram login). Then click the account and look at **Connected assets**: a Facebook Page should be listed. If none is, add one there. No Page at all? Make one first under **Accounts → Pages → Add → Create a new Facebook Page** (any name; it can stay empty), then connect it.\n\n   Don't skip the Page. FewChat sends your DMs through it: without it Instagram may not deliver your DMs to FewChat at all, and Meta caps your messages at about 200 calls an hour, which one busy post uses up.`,
+      `2. Click **Create app**. Name it anything (for example "GoblinChat"). On **Use cases**, pick **Content management** on the left, then **Manage messaging & content on Instagram**. On **Business**, pick your business portfolio (or make one: it's free). Then **Next** until **Create app**.`,
+      `3. Your Instagram account has to be in that business portfolio **and linked to a Facebook Page in it**. Open https://business.facebook.com/settings → **Accounts → Instagram accounts**. If @${c.instagram_handle} isn't listed, click **Add** (it asks for your Instagram login). Then click the account and look at **Connected assets**: a Facebook Page should be listed. If none is, add one there. No Page at all? Make one first under **Accounts → Pages → Add → Create a new Facebook Page** (any name; it can stay empty), then connect it.\n\n   Don't skip the Page. GoblinChat sends your DMs through it: without it Instagram may not deliver your DMs to GoblinChat at all, and Meta caps your messages at about 200 calls an hour, which one busy post uses up.`,
       `4. On the app's dashboard click **Customize the Manage messaging & content on Instagram use case**. You land on **API setup with Unified login** (Meta says "API setup with Instagram login is not available for newer apps": that's expected). Under **1. Configure your app**, click **Create new configuration**, then **Create from template**. Copy the **Configuration ID** it shows: setup asks for it at the end.`,
       `5. Under **Register a new redirect URL** on the same page, paste \`${c.url}/auth/callback\` and click **Save**.`,
-      `6. In the left menu open **Use cases**, then **Customize**, then **Permissions and features**. Find \`business_management\` and click **Add** (without it the login works but FewChat can't see your account), then do the same for \`pages_show_list\`.`,
-      `7. In the left menu open **Facebook Login for Business → Configurations**, click **Edit** on the configuration, and click **Next** to the end:\n   - Assets: tick **Pages** and untick **Ad accounts**. (When you log in, you'll share the Facebook Page from step 3: without it Instagram sends FewChat your comments but **not your DMs**.)\n   - Permissions: tick \`business_management\` and \`pages_show_list\`; keep \`instagram_basic\`, \`instagram_manage_messages\` and \`instagram_manage_comments\`; untick the ads ones and \`instagram_content_publish\`. **Save**.`,
+      `6. In the left menu open **Use cases**, then **Customize**, then **Permissions and features**. Find \`business_management\` and click **Add** (without it the login works but GoblinChat can't see your account), then do the same for \`pages_show_list\`.`,
+      `7. In the left menu open **Facebook Login for Business → Configurations**, click **Edit** on the configuration, and click **Next** to the end:\n   - Assets: tick **Pages** and untick **Ad accounts**. (When you log in, you'll share the Facebook Page from step 3: without it Instagram sends GoblinChat your comments but **not your DMs**.)\n   - Permissions: tick \`business_management\` and \`pages_show_list\`; keep \`instagram_basic\`, \`instagram_manage_messages\` and \`instagram_manage_comments\`; untick the ads ones and \`instagram_content_publish\`. **Save**.`,
       `8. In the left menu open **App settings → Basic** and fill in, then **Save changes**:\n${basic}\n   At the top of that page are the **App ID** and the **App secret** (click Show). Setup asks for both at the end. Then click **Publish** in the left menu and **Publish** again. (No App Review: your own account is enough.)\n\n   The webhook (where Instagram sends your DMs and comments) isn't a step: setup sets it on your app by itself once it has the App ID and secret.`,
       `9. ${tester} (Some accounts work without this, but where it's needed Meta shows no error: your Inbox just stays empty. So do it either way.)`,
     ];
   }
   return [
     `1. Open https://developers.facebook.com/apps and log in with the Facebook account that manages your Instagram. If it asks you to register as a developer, say yes (free).`,
-    `2. Click **Create app**. Name it anything (for example "FewChat"). When it asks what the app is for, choose **Other**, then the type **Business**.`,
+    `2. Click **Create app**. Name it anything (for example "GoblinChat"). When it asks what the app is for, choose **Other**, then the type **Business**.`,
     `3. On the app's page, find **Instagram** in the product list and click **Set up**. Pick **API setup with Instagram login**.`,
     `4. That page shows an **Instagram app ID** and an **Instagram app secret** (click Show). Setup asks you for both at the end: keep the tab open.`,
     `5. Under **Configure webhooks** paste these two, click **Verify and save**, then switch on every field in the list below it:\n${webhook}`,
@@ -544,7 +544,7 @@ function metaSteps(c) {
 }
 function writeSheet(c) {
   const env = readEnv();
-  const text = `# My FewChat setup
+  const text = `# My GoblinChat setup
 
 **Keep this file to yourself.** It holds your console password. Git ignores it, so it never leaves this computer.
 It is rewritten every time you run \`npm run setup\`.
@@ -578,7 +578,7 @@ If the button gives an error, log in with the password instead and click **Conne
 ## Useful later
 
 - \`npm run check\`: is everything working? What's wrong, in plain words.
-- \`npm run update\`: get the newest version of FewChat.
+- \`npm run update\`: get the newest version of GoblinChat.
 - Your settings: \`fewchat.config.json\`. Your passwords and keys: \`.env\`. Change either, then run \`npm run setup\`.
 `;
   writeFileSync(SHEET, text);
@@ -676,7 +676,7 @@ async function connectWebhook(c) {
   if (c.login !== "unified") return;
   // Meta checks the address the moment it's set, and a brand-new workers.dev address can take a few minutes to answer
   // (webhookAnswers already retries for about half a minute).
-  if (!(await webhookAnswers(c))) return warn("Your FewChat address isn't answering yet, so the webhook can't be set. Run `npm run setup` again in a few minutes: it picks up here.");
+  if (!(await webhookAnswers(c))) return warn("Your GoblinChat address isn't answering yet, so the webhook can't be set. Run `npm run setup` again in a few minutes: it picks up here.");
   const verifyToken = readEnv().META_VERIFY_TOKEN ?? "";
   const res = await graphApp(c, "POST", `/${c.instagram_app_id}/subscriptions`, { object: "instagram", callback_url: `${c.url}/meta`, verify_token: verifyToken, fields: UNIFIED_FIELDS.join(",") });
   if (!res.success) {
@@ -708,7 +708,7 @@ async function connectInstagram(c) {
       info(pageFix(c));
     }
   }
-  if (s.webhook_at) return ok(`Instagram is sending FewChat your messages (last one ${ago(Number(s.webhook_at))})`);
+  if (s.webhook_at) return ok(`Instagram is sending GoblinChat your messages (last one ${ago(Number(s.webhook_at))})`);
   if (!TTY) return warn("No message has arrived from Instagram yet. Send your account a DM from another account, then run `npm run check`.");
   say("  Now the real test: from " + bold("another") + " Instagram account (a friend's, or a spare), send your account a DM.");
   await enter("Sent it?");
@@ -722,7 +722,7 @@ async function connectInstagram(c) {
 
 async function setup() {
   say();
-  say(bold("📫 FewChat setup"));
+  say(bold("GoblinChat setup"));
   say(dim("   Sets everything up on your own Cloudflare account. Safe to stop and run again: it continues where it left off."));
 
   step("Getting this folder ready");
@@ -742,14 +742,14 @@ async function setup() {
     return;
   }
 
-  step("Your Cloudflare account", "Cloudflare runs FewChat for you. Setting up and trying it is free; real use needs Workers Paid, $5 a month.");
+  step("Your Cloudflare account", "Cloudflare runs GoblinChat for you. Setting up and trying it is free; real use needs Workers Paid, $5 a month.");
   await signIn(c);
   if (!c.url && workerExists(c.worker_name) && !flag("replace")) {
     throw fail([
       `Your Cloudflare account already has a Worker called "${c.worker_name}", and this folder didn't create it.`,
       "Going on would replace it. Pick one:",
       `  • A different name for this install:   npm run setup -- --name=${c.worker_name}-2`,
-      "  • It's an old FewChat you want to keep using from this folder:   npm run setup -- --replace",
+      "  • It's an old GoblinChat you want to keep using from this folder:   npm run setup -- --replace",
     ]);
   }
 
@@ -771,7 +771,7 @@ async function setup() {
   }
   ok(made ? `Created ${made} and saved them in .env` : "Already in .env");
 
-  step("Putting FewChat live");
+  step("Putting GoblinChat live");
   const first = !c.url;
   const url = await deploy(c, "first deploy");
   if (url && url !== c.url) {
@@ -780,13 +780,13 @@ async function setup() {
     build(c);
   }
   if (!c.url) {
-    if (!TTY) throw fail(["FewChat was deployed, but I couldn't read its address from Cloudflare.", 'Find it on dash.cloudflare.com → Workers & Pages → your Worker (it ends in .workers.dev), put it in fewchat.config.json as "url", then run `npm run setup` again.']);
-    c.url = await ask("FewChat is live, but I couldn't read its address. Paste it from dash.cloudflare.com → Workers & Pages (it ends in .workers.dev).", { check: (v) => (/^https:\/\/[a-z0-9.-]+$/i.test(v) ? null : "Paste the full address, starting with https://") });
+    if (!TTY) throw fail(["GoblinChat was deployed, but I couldn't read its address from Cloudflare.", 'Find it on dash.cloudflare.com → Workers & Pages → your Worker (it ends in .workers.dev), put it in fewchat.config.json as "url", then run `npm run setup` again.']);
+    c.url = await ask("GoblinChat is live, but I couldn't read its address. Paste it from dash.cloudflare.com → Workers & Pages (it ends in .workers.dev).", { check: (v) => (/^https:\/\/[a-z0-9.-]+$/i.test(v) ? null : "Paste the full address, starting with https://") });
     saveConfig(c);
     build(c);
   }
   pushSecrets(c);
-  if (first) await deploy(c, "second deploy"); // the first one told us the address; this one puts it into FewChat's own links
+  if (first) await deploy(c, "second deploy"); // the first one told us the address; this one puts it into GoblinChat's own links
   ok(`Live at ${bold(c.url)}`);
   writeSheet(c);
   if (await webhookAnswers(c)) ok("It answers Instagram's webhook check");
@@ -799,14 +799,14 @@ async function setup() {
   if (left.length) throw fail(["Something is still not filled in:", ...left.map((l) => `  ${l}`)]);
   await deploy(c, "final deploy");
   writeSheet(c);
-  ok("Meta app connected to FewChat");
+  ok("Meta app connected to GoblinChat");
   await connectWebhook(c);
 
   step("Connect your Instagram account");
   await connectInstagram(c);
 
   say();
-  say(bold(green("🎉 FewChat is set up.")));
+  say(bold(green("🎉 GoblinChat is set up.")));
   say(`   Console:   ${c.url}/admin/dashboard`);
   say(`   Next:      make your first automation → README.md, "Your first automation"`);
   say(`   Any time:  npm run check   ${dim("(is everything working?)")}`);
@@ -817,7 +817,7 @@ async function setup() {
 
 async function check() {
   say();
-  say(bold("📫 FewChat check"));
+  say(bold("GoblinChat check"));
   const c = readConfig();
   build(c);
   let problems = 0;
@@ -838,7 +838,7 @@ async function check() {
   }
   ok("Signed in to Cloudflare");
   if (!c.url || !c.database_id) {
-    no("FewChat hasn't been put live yet", "Run `npm run setup`.");
+    no("GoblinChat hasn't been put live yet", "Run `npm run setup`.");
     return done(problems);
   }
 
@@ -888,7 +888,7 @@ async function check() {
 
   if (c.login === "unified") {
     if (s.page_id) ok("Your Facebook Page is shared (messages go out through it)");
-    else no("Your Facebook Page isn't shared with FewChat", `${NO_PAGE} ${pageFix(c)}`);
+    else no("Your Facebook Page isn't shared with GoblinChat", `${NO_PAGE} ${pageFix(c)}`);
   }
 
   if (!s.webhook_at) {
@@ -918,10 +918,10 @@ function done(problems) {
 
 async function update() {
   say();
-  say(bold("📫 FewChat update"));
+  say(bold("GoblinChat update"));
   const c = readConfig();
   build(c);
-  if (!c.url || !c.database_id || placeholders().length) throw fail("FewChat isn't set up yet in this folder. Run `npm run setup`.");
+  if (!c.url || !c.database_id || placeholders().length) throw fail("GoblinChat isn't set up yet in this folder. Run `npm run setup`.");
   step("Database");
   migrate(c);
   step("Putting the new version live");
@@ -935,7 +935,7 @@ async function update() {
 
 const major = Number(process.versions.node.split(".")[0]);
 if (major < 22) {
-  console.error(`FewChat needs Node 22 or newer (you have ${process.versions.node}). Install the current version from https://nodejs.org, then run this again.`);
+  console.error(`GoblinChat needs Node 22 or newer (you have ${process.versions.node}). Install the current version from https://nodejs.org, then run this again.`);
   process.exit(1);
 }
 
@@ -946,7 +946,7 @@ try {
     build(readConfig());
   } else {
     if (!existsSync(WRANGLER)) {
-      say("Installing FewChat's tools (about a minute, once)…");
+      say("Installing GoblinChat's tools (about a minute, once)…");
       // `npm ci` installs exactly what package-lock.json lists and never rewrites it, so the folder stays clean for updates.
       const r = spawnSync(existsSync(at("package-lock.json")) ? "npm ci --no-audit --no-fund" : "npm install --no-audit --no-fund", { cwd: ROOT, stdio: "inherit", shell: true });
       if (r.status !== 0) throw fail("Installing the tools failed (see above). Check your internet connection and run `npm run setup` again.");

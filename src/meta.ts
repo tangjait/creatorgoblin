@@ -1,4 +1,4 @@
-// Official Instagram API transport: webhooks in, Send API out, OAuth for the token. App: FewChat (its id in META_IG_APP_ID).
+// Official Instagram API transport: webhooks in, Send API out, OAuth for the token. App: GoblinChat (its id in META_IG_APP_ID).
 //
 // Two logins reach the same API. Instagram Login (business login; apps set up before Meta closed it to new apps in late
 // October 2026): graph.instagram.com, and the account is "me". Unified login (every app created since, switched on by
@@ -7,6 +7,7 @@
 // graph(), which goes by the token it carries: so moving an install from one login to the other is one moment, storing
 // the new token, and a request already running on the old one finishes on it.
 
+import { APP_NAME } from "./brand";
 import type { MessageUpdate, Part } from "./attachments";
 
 const IG_GRAPH = "https://graph.instagram.com/v26.0";
@@ -536,7 +537,7 @@ async function call<T>(path: string, init0: RequestInit | undefined, unheld: boo
   const k: Kind = !unified ? "ig" : page && token === page.token ? "pg" : lookup || MESSAGES.test(path) ? "app" : "fb";
   const rel = path.replace(/^https:\/\/graph\.(instagram|facebook)\.com\/v[\d.]+/, "").replace(/^\/me(?=[/?]|$)/, unified && account && k !== "pg" ? `/${account}` : "/me");
   const now = Date.now();
-  if (!unheld && holds[k].until > now) throw new Error(`instagram 429 code 4: held by FewChat until ${new Date(holds[k].until).toISOString()} (Meta's rate limit)`);
+  if (!unheld && holds[k].until > now) throw new Error(`instagram 429 code 4: held by ${APP_NAME} until ${new Date(holds[k].until).toISOString()} (Meta's rate limit)`);
   const res = await fetch(`${unified ? FB_GRAPH : IG_GRAPH}${rel}`, init);
   const m = answeredBy(res.headers, k); // usage and a rate limit belong to the budget that answered
   const eta = loginOf(k) === inUse ? await noteUsage(m, res.headers, now) : readUsage(res.headers).eta;

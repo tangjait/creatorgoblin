@@ -74,7 +74,7 @@ describe("Meta's rate limit", () => {
     await expect(send("a")).rejects.toThrow(/instagram 403 code 4/);
     expect(metaHeld()).toBe(true);
     expect(await hold(d1)).toEqual({ until: T0 + 5 * MIN, strikes: 1 });
-    await expect(send("b")).rejects.toThrow(/instagram 429 code 4: held by FewChat/);
+    await expect(send("b")).rejects.toThrow(/instagram 429 code 4: held by GoblinChat/);
     expect(calls).toHaveLength(1); // held: Meta isn't asked again
 
     vi.setSystemTime(T0 + 5 * MIN + 1);
@@ -105,7 +105,7 @@ describe("Meta's rate limit", () => {
     // The other login (another Meta app, another budget) isn't held by this one.
     limited = () => false;
     await graph("/me/messages", { method: "POST", headers: { Authorization: "Bearer EAAother" }, body: "{}" });
-    await expect(send("d")).rejects.toThrow(/held by FewChat/);
+    await expect(send("d")).rejects.toThrow(/held by GoblinChat/);
     // Connecting or signing in goes through regardless.
     await graphUnheld("/me?fields=user_id", { headers: { Authorization: "Bearer IGAAtok" } });
   });
@@ -137,7 +137,7 @@ describe("Meta's rate limit", () => {
     await db.setSetting(env.DB, "meta_hold", JSON.stringify({ ig: { until: T0 + 3 * MIN, strikes: 1 } }));
     await worker.fetch(new Request("https://x/privacy"), env, ctx); // any request loads it
     expect(metaHeld()).toBe(true);
-    await expect(send("x")).rejects.toThrow(/held by FewChat/);
+    await expect(send("x")).rejects.toThrow(/held by GoblinChat/);
     expect(calls).toHaveLength(0);
   });
 

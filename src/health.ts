@@ -2,7 +2,7 @@
 // used to be silent until someone went looking (the D1 read-limit outage, a stalled cron step). Each kind of alert
 // sends at most once an hour.
 
-import { ORIGIN } from "./brand";
+import { APP_NAME, ORIGIN } from "./brand";
 import * as db from "./db";
 import { metaHeld, metaHeldUntil } from "./meta";
 import type { Env } from "./setter";
@@ -22,7 +22,7 @@ export async function alert(env: Env, kind: string, title: string, body: string,
   await db.setSetting(env.DB, `alert_at:${kind}`, String(now));
   const res = await fetch(`https://ntfy.sh/${env.ALERT_TOPIC}`, {
     method: "POST",
-    headers: { Title: `FewChat: ${title}`, Tags: "warning", Click: `${ORIGIN}/admin/dashboard` },
+    headers: { Title: `${APP_NAME}: ${title}`, Tags: "warning", Click: `${ORIGIN}/admin/dashboard` },
     body: body.slice(0, 900),
   }).catch(() => null);
   return Boolean(res?.ok);
@@ -115,7 +115,7 @@ export async function cronStep(env: Env, name: string, now: number, run: () => P
 export async function checkHealth(env: Env, now: number): Promise<void> {
   if (metaHeld(now)) {
     const until = new Date(metaHeldUntil()).toISOString().slice(11, 16);
-    await alert(env, "meta-limit", "Meta's rate limit", `Instagram answered "request limit reached". FewChat holds its calls until ${until} UTC; comment DMs and automation messages wait and go out after.`, now);
+    await alert(env, "meta-limit", "Meta's rate limit", `Instagram answered "request limit reached". ${APP_NAME} holds its calls until ${until} UTC; comment DMs and automation messages wait and go out after.`, now);
   }
   const since = now - 15 * MIN;
   const failed = await env.DB.prepare(

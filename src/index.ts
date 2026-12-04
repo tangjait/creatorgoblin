@@ -1,4 +1,4 @@
-import { IG_HANDLE } from "./brand";
+import { APP_NAME, IG_HANDLE } from "./brand";
 import { clearCookie, isPhone, loginPage, ownerId, safeNext, sessionCookie } from "./session";
 import { handleHub } from "./hub";
 import { handleEcho } from "./autonomy";
@@ -148,10 +148,10 @@ const inUseSecret = (env: Env, token: string | null) => (unifiedToken(token) ? u
 async function pickUnified(env: Env, redirectUri: string, code: string): Promise<{ token: string; userId: string; me: { user_id: string; username?: string } } | string> {
   const app = unifiedApp(env);
   const { token, accounts } = await exchangeUnified(app.id, app.secret, redirectUri, code);
-  if (!accounts.length) return "Meta didn't share an Instagram account with FewChat. Log in again and tick your account when Meta asks. If it never asks, the login configuration is missing business_management (MY-SETUP.md).";
+  if (!accounts.length) return `Meta didn't share an Instagram account with ${APP_NAME}. Log in again and tick your account when Meta asks. If it never asks, the login configuration is missing business_management (MY-SETUP.md).`;
   const owner = await getSetting(env.DB, "ig_account_id");
   const acct = accounts.find((a) => (owner ? a.id === owner : (a.username ?? "").toLowerCase() === IG_HANDLE.toLowerCase()));
-  if (!acct) return owner ? "That Instagram account isn't the one this setter runs." : `This FewChat is set up for @${IG_HANDLE}. Log in again and pick that account.`;
+  if (!acct) return owner ? "That Instagram account isn't the one this setter runs." : `This ${APP_NAME} is set up for @${IG_HANDLE}. Log in again and pick that account.`;
   useAccount(acct.id);
   return { token, userId: acct.id, me: { user_id: acct.id, username: acct.username } };
 }
@@ -211,7 +211,7 @@ async function handleAuth(req: Request, env: Env, pathname: string): Promise<Res
       if (owner && who !== owner) return withCleared(loginPage("That Instagram account isn't the one this setter runs.", req));
       // The very first sign-in on a fresh install claims it, so only the account it was set up for (brand.ts) may.
       if (!owner && (me.username ?? "").toLowerCase() !== IG_HANDLE.toLowerCase()) {
-        return withCleared(loginPage(`This FewChat is set up for @${IG_HANDLE}. Log in with that Instagram account.`, req));
+        return withCleared(loginPage(`This ${APP_NAME} is set up for @${IG_HANDLE}. Log in with that Instagram account.`, req));
       }
       await setSetting(env.DB, "ig_token", token); // a fresh 60-day token is a free bonus of logging in
       await setSetting(env.DB, "ig_token_at", String(Date.now()));
@@ -380,6 +380,11 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
     // which is what a probe of / has always returned. /meta is handled above and never reaches here.
     const hub = await handleHub(req, env);
     if (hub) return hub;
+    // Pictures a flow sends live in public/ and are copied into the studio build (one assets directory).
+    if (req.method === "GET" && env.ASSETS && /\.[a-z0-9]{2,5}$/i.test(pathname)) {
+      const file = await env.ASSETS.fetch(req);
+      if (file.status !== 404) return file;
+    }
 
     return new Response("ok");
   }

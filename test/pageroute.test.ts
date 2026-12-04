@@ -169,7 +169,7 @@ describe("each budget has its own hold under Unified login", () => {
     await expect(sendText(SYS, LEAD, "a")).rejects.toThrow(/code 80006/);
     expect(await held(d1)).toEqual(["pg"]);
     expect([metaHeld(), metaHeld(T0, "lookup"), metaHeld(T0, "read")]).toEqual([true, false, false]);
-    await expect(sendText(SYS, LEAD, "b")).rejects.toThrow(/held by FewChat/);
+    await expect(sendText(SYS, LEAD, "b")).rejects.toThrow(/held by GoblinChat/);
     await read();
     expect((await fetchProfile(SYS, LEAD)).username).toBeNull(); // asked, and answered (the stub has no name)
     expect(calls.map((c) => c.url.split("?")[0].split("/").pop())).toEqual(["messages", "media", LEAD]);
@@ -194,7 +194,7 @@ describe("each budget has its own hold under Unified login", () => {
     answer = (c) => (c.url.endsWith("/messages") ? LIMIT(4, c, buc(ACCT, "instagram", 100)) : undefined); // the account's header on a message
     await expect(sendText(SYS, LEAD, "a")).rejects.toThrow(/code 4/);
     expect(await held(d1)).toEqual(["app"]);
-    await expect(sendText(SYS, LEAD, "b")).rejects.toThrow(/held by FewChat/); // stopped here, not sent on to Meta
+    await expect(sendText(SYS, LEAD, "b")).rejects.toThrow(/held by GoblinChat/); // stopped here, not sent on to Meta
     expect(calls).toHaveLength(1);
   });
 

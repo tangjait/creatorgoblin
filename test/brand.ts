@@ -2,6 +2,7 @@
 // with your own account never breaks the suite.
 
 export const ORIGIN = "https://fewchat.example.workers.dev";
+export const APP_NAME = "GoblinChat";
 export const IG_HANDLE = "yourhandle";
 export const BUSINESS = "Example LLC";
 export const SITE = "example.com";
