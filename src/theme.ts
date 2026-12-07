@@ -80,7 +80,7 @@ export const LOGO = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1
 export const FAVICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" id="goblinchat-mark"><rect width="1024" height="1024" rx="180" fill="#142118"/>${GOBLIN_MARK("#d6f25c")}</svg>`;
 export const FAVICON = `<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(FAVICON_SVG)}">`;
 
-export const HEAD = `${FAVICON}<script>if(/[?&]embed=1(?:&|$)/.test(location.search))document.documentElement.classList.add("cg-embed");try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem("nav")==="min")document.documentElement.classList.add("nav-min")}catch(e){}
+export const HEAD = `${FAVICON}<script>var inFrame=false;try{inFrame=window.top!==window.self}catch(e){}if(/[?&]embed=1(?:&|$)/.test(location.search)||inFrame)document.documentElement.classList.add("cg-embed");try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t;if(localStorage.getItem("nav")==="min")document.documentElement.classList.add("nav-min")}catch(e){}
 try{document.cookie="tz="+new Date().getTimezoneOffset()+";path=/;max-age=31536000;samesite=lax"}catch(e){}
 function setTheme(t){var d=document.documentElement;if(t)d.dataset.theme=t;else delete d.dataset.theme;try{t?localStorage.setItem("theme",t):localStorage.removeItem("theme")}catch(e){}
 document.querySelectorAll("[data-theme-btn]").forEach(function(b){b.setAttribute("aria-pressed",String((b.dataset.themeBtn||"")===(t||"")))})}

@@ -137,7 +137,7 @@ describe("agent sync", () => {
       env,
       ctx,
     );
-    expect(bad.headers.get("Location")).toBe("https://x/admin/dashboard");
+    expect(bad.headers.get("Location")).toBe("https://x/chat");
     const next = await worker.fetch(
       new Request("https://x/login?next=https://evil.example", {
         method: "POST",
@@ -147,7 +147,7 @@ describe("agent sync", () => {
       env,
       ctx,
     );
-    expect(next.headers.get("Location")).toBe("https://x/admin/dashboard");
+    expect(next.headers.get("Location")).toBe("https://x/chat");
     const ok = await worker.fetch(
       new Request("https://x/login?next=%2Fstrategy", {
         method: "POST",

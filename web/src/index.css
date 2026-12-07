@@ -24,6 +24,7 @@
   --danger: #ff6b5c;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --sidebar: 240px;
+  --rail: 72px;
   --top: 60px;
 }
 
@@ -95,4 +96,101 @@ button, a { -webkit-tap-highlight-color: transparent; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+
+/* Desktop sidebar: a fixed-width icon rail. On fine pointers it expands over the
+   page on hover or keyboard focus, so the main column (and the GoblinChat iframe)
+   never reflows. Touch and coarse pointers keep the full-width sidebar. */
+.studio-rail-slot {
+  position: relative;
+  width: var(--sidebar);
+  flex-shrink: 0;
+  align-self: stretch;
+}
+.studio-rail {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+  background: var(--canvas);
+}
+@media (hover: hover) and (pointer: fine) {
+  .studio-rail-slot { width: var(--rail); }
+  .studio-rail {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--rail);
+    z-index: 40;
+    transition: width 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  }
+  .studio-rail:hover,
+  .studio-rail:has(:focus-visible) {
+    width: var(--sidebar);
+    box-shadow: 12px 0 28px color-mix(in srgb, #000 28%, transparent);
+  }
+  .studio-rail .rail-label {
+    opacity: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: opacity 180ms var(--ease-out);
+  }
+  .studio-rail:hover .rail-label,
+  .studio-rail:has(:focus-visible) .rail-label { opacity: 1; }
+}
+/* 44px hit target, centered on the 72px rail so icon + highlight share x=36.
+   The highlight is a sibling of the row (a / button): a 44px circle when the
+   rail is 72px, and a pill of width calc(100% - 2*inset) as the rail opens.
+   Width tracks the parent's CSS width, so it eases with the 180ms rail. */
+.studio-rail {
+  --rail-inset: calc((var(--rail) - 44px) / 2);
+}
+.studio-rail .rail-hit {
+  width: 44px;
+  height: 44px;
+  margin-inline-start: var(--rail-inset);
+}
+.studio-rail .rail-hit + .rail-label {
+  margin-inline-start: 12px;
+}
+.studio-rail .rail-section {
+  padding-inline-start: calc(var(--rail-inset) + 44px + 12px);
+}
+.studio-rail a,
+.studio-rail button { position: relative; }
+.studio-rail a::before,
+.studio-rail a::after,
+.studio-rail button::before {
+  content: "";
+  position: absolute;
+  left: var(--rail-inset);
+  top: 50%;
+  /* +1px offsets the rail's border-right so a 72px rail yields a 44×44 circle at x=36, and the expanded pill stays 14px inset on both sides. */
+  width: calc(100% - var(--rail-inset) * 2 + 1px);
+  height: 44px;
+  border-radius: 9999px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 0;
+}
+.studio-rail a::before,
+.studio-rail button::before {
+  background: color-mix(in srgb, var(--navon) 55%, transparent);
+}
+.studio-rail a::after {
+  background: var(--navon);
+}
+.studio-rail a:hover::before,
+.studio-rail a:focus-visible::before,
+.studio-rail button:hover::before,
+.studio-rail button:focus-visible::before { opacity: 1; }
+.studio-rail a.is-active::after { opacity: 1; }
+.studio-rail a.is-active:hover::before,
+.studio-rail a.is-active:focus-visible::before { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .studio-rail,
+  .studio-rail .rail-label { transition: none; }
 }
