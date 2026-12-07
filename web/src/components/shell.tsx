@@ -69,7 +69,7 @@ function NavItems({ onPick }: { onPick?: () => void }) {
               ) : null}
               {isActive && reduce ? <span className="absolute inset-0 rounded-xl bg-[var(--navon)]" /> : null}
               <item.icon className="relative" size={18} strokeWidth={1.75} />
-              <span className="relative">{item.label}</span>
+              <span className="rail-label relative whitespace-nowrap">{item.label}</span>
             </>
           )}
         </NavLink>
@@ -104,8 +104,8 @@ export function Shell() {
     <div className="flex items-center gap-3 px-3">
       <Mark />
       <div className="min-w-0">
-        <div className="mark-sheen text-[15px] font-semibold tracking-tight">creatorgoblin</div>
-        <div className="truncate text-[12px] text-[var(--mut)]">TriggerGoblin studio</div>
+        <div className="rail-label mark-sheen text-[15px] font-semibold tracking-tight">creatorgoblin</div>
+        <div className="rail-label truncate text-[12px] text-[var(--mut)]">TriggerGoblin studio</div>
       </div>
     </div>
   );
@@ -115,19 +115,21 @@ export function Shell() {
       <a href="#studio-main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-[var(--glow)] focus:px-3 focus:py-2 focus:text-[var(--onpri)]">
         Skip to content
       </a>
-      <aside className="hidden w-[var(--sidebar)] shrink-0 flex-col border-r border-[var(--line)] md:flex">
-        <div className="flex h-[var(--top)] items-center">{brand}</div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-          <p className="px-3 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--mut)]">Studio</p>
-          <NavItems />
-        </div>
-        <div className="border-t border-[var(--line)] p-3">
-          <button type="button" onClick={flip} className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-[var(--mut)] hover:bg-[var(--navon)] hover:text-[var(--ink)]">
-            {mode === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-            {mode === "dark" ? "Light paper" : "Dark paper"}
-          </button>
-        </div>
-      </aside>
+      <div className="studio-rail-slot hidden md:block">
+        <aside className="studio-rail">
+          <div className="flex h-[var(--top)] items-center">{brand}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 pb-3">
+            <p className="rail-label px-3 pb-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--mut)]">Studio</p>
+            <NavItems />
+          </div>
+          <div className="border-t border-[var(--line)] p-3">
+            <button type="button" onClick={flip} className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm text-[var(--mut)] hover:bg-[var(--navon)] hover:text-[var(--ink)]">
+              {mode === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+              <span className="rail-label whitespace-nowrap">{mode === "dark" ? "Light paper" : "Dark paper"}</span>
+            </button>
+          </div>
+        </aside>
+      </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-[var(--top)] shrink-0 items-center justify-between gap-3 border-b border-[var(--line)] px-4 md:px-6">
           <div className="flex items-center gap-2 md:hidden">
