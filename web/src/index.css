@@ -167,7 +167,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   position: absolute;
   left: var(--rail-inset);
   top: 50%;
-  width: calc(100% - var(--rail-inset) * 2);
+  /* +1px offsets the rail's border-right so a 72px rail yields a 44×44 circle at x=36, and the expanded pill stays 14px inset on both sides. */
+  width: calc(100% - var(--rail-inset) * 2 + 1px);
   height: 44px;
   border-radius: 9999px;
   transform: translateY(-50%);
