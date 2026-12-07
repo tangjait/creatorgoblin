@@ -139,7 +139,36 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .studio-rail:hover .rail-label,
   .studio-rail:focus-within .rail-label { opacity: 1; }
 }
+/* 44px hit target, centered on the 72px rail so icon + highlight share x=36. */
+.studio-rail .rail-hit {
+  width: 44px;
+  height: 44px;
+  margin-inline-start: calc((var(--rail) - 44px) / 2);
+}
+.studio-rail .rail-hit + .rail-label {
+  margin-inline-start: 12px;
+}
+.studio-rail .rail-section {
+  padding-inline-start: calc((var(--rail) - 44px) / 2 + 44px + 12px);
+}
+.studio-rail a .rail-hit::before,
+.studio-rail button .rail-hit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--navon);
+  opacity: 0;
+  transition: opacity 160ms var(--ease-out);
+}
+.studio-rail a:hover .rail-hit::before,
+.studio-rail a:focus-visible .rail-hit::before,
+.studio-rail button:hover .rail-hit::before,
+.studio-rail button:focus-visible .rail-hit::before { opacity: 1; }
+.studio-rail a.is-active .rail-hit::before { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .studio-rail,
-  .studio-rail .rail-label { transition: none; }
+  .studio-rail .rail-label,
+  .studio-rail a .rail-hit::before,
+  .studio-rail button .rail-hit::before { transition: none; }
 }
