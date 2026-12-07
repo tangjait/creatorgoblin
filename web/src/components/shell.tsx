@@ -53,7 +53,11 @@ function NavItems({ onPick }: { onPick?: () => void }) {
           key={item.to}
           to={item.to}
           end={item.end}
-          onClick={onPick}
+          onClick={(e) => {
+            onPick?.();
+            // A mouse click leaves the link focused; only keyboard focus should keep the rail open.
+            if (e.detail > 0) e.currentTarget.blur();
+          }}
           className={({ isActive }) =>
             cn("group relative flex h-11 items-center text-sm font-medium text-[var(--mut)]", isActive && "is-active text-[var(--ink)]")
           }
@@ -127,7 +131,14 @@ export function Shell() {
             <NavItems />
           </div>
           <div className="border-t border-[var(--line)] py-3">
-            <button type="button" onClick={flip} className="flex h-11 w-full items-center text-sm text-[var(--mut)] hover:text-[var(--ink)]">
+            <button
+            type="button"
+            onClick={(e) => {
+              flip();
+              if (e.detail > 0) e.currentTarget.blur();
+            }}
+            className="flex h-11 w-full items-center text-sm text-[var(--mut)] hover:text-[var(--ink)]"
+          >
               <span className="rail-hit relative grid size-11 shrink-0 place-items-center">
                 {mode === "dark" ? <Sun size={18} className="relative shrink-0" /> : <Moon size={18} className="relative shrink-0" />}
               </span>

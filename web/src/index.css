@@ -127,7 +127,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
     transition: width 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
   }
   .studio-rail:hover,
-  .studio-rail:focus-within {
+  .studio-rail:has(:focus-visible) {
     width: var(--sidebar);
     box-shadow: 12px 0 28px color-mix(in srgb, #000 28%, transparent);
   }
@@ -137,7 +137,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
     transition: opacity 160ms var(--ease-out);
   }
   .studio-rail:hover .rail-label,
-  .studio-rail:focus-within .rail-label { opacity: 1; }
+  .studio-rail:has(:focus-visible) .rail-label { opacity: 1; }
 }
 /* 44px hit target, centered on the 72px rail so icon + highlight share x=36. */
 .studio-rail .rail-hit {
