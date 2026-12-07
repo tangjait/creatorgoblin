@@ -133,42 +133,63 @@ button, a { -webkit-tap-highlight-color: transparent; }
   }
   .studio-rail .rail-label {
     opacity: 0;
+    overflow: hidden;
     white-space: nowrap;
-    transition: opacity 160ms var(--ease-out);
+    transition: opacity 180ms var(--ease-out);
   }
   .studio-rail:hover .rail-label,
   .studio-rail:has(:focus-visible) .rail-label { opacity: 1; }
 }
-/* 44px hit target, centered on the 72px rail so icon + highlight share x=36. */
+/* 44px hit target, centered on the 72px rail so icon + highlight share x=36.
+   The highlight is a sibling of the row (a / button): a 44px circle when the
+   rail is 72px, and a pill of width calc(100% - 2*inset) as the rail opens.
+   Width tracks the parent's CSS width, so it eases with the 180ms rail. */
+.studio-rail {
+  --rail-inset: calc((var(--rail) - 44px) / 2);
+}
 .studio-rail .rail-hit {
   width: 44px;
   height: 44px;
-  margin-inline-start: calc((var(--rail) - 44px) / 2);
+  margin-inline-start: var(--rail-inset);
 }
 .studio-rail .rail-hit + .rail-label {
   margin-inline-start: 12px;
 }
 .studio-rail .rail-section {
-  padding-inline-start: calc((var(--rail) - 44px) / 2 + 44px + 12px);
+  padding-inline-start: calc(var(--rail-inset) + 44px + 12px);
 }
-.studio-rail a .rail-hit::before,
-.studio-rail button .rail-hit::before {
+.studio-rail a,
+.studio-rail button { position: relative; }
+.studio-rail a::before,
+.studio-rail a::after,
+.studio-rail button::before {
   content: "";
   position: absolute;
-  inset: 0;
+  left: var(--rail-inset);
+  top: 50%;
+  width: calc(100% - var(--rail-inset) * 2);
+  height: 44px;
   border-radius: 9999px;
-  background: var(--navon);
+  transform: translateY(-50%);
+  pointer-events: none;
   opacity: 0;
-  transition: opacity 160ms var(--ease-out);
+  z-index: 0;
 }
-.studio-rail a:hover .rail-hit::before,
-.studio-rail a:focus-visible .rail-hit::before,
-.studio-rail button:hover .rail-hit::before,
-.studio-rail button:focus-visible .rail-hit::before { opacity: 1; }
-.studio-rail a.is-active .rail-hit::before { opacity: 0; }
+.studio-rail a::before,
+.studio-rail button::before {
+  background: color-mix(in srgb, var(--navon) 55%, transparent);
+}
+.studio-rail a::after {
+  background: var(--navon);
+}
+.studio-rail a:hover::before,
+.studio-rail a:focus-visible::before,
+.studio-rail button:hover::before,
+.studio-rail button:focus-visible::before { opacity: 1; }
+.studio-rail a.is-active::after { opacity: 1; }
+.studio-rail a.is-active:hover::before,
+.studio-rail a.is-active:focus-visible::before { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .studio-rail,
-  .studio-rail .rail-label,
-  .studio-rail a .rail-hit::before,
-  .studio-rail button .rail-hit::before { transition: none; }
+  .studio-rail .rail-label { transition: none; }
 }

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
-import { motion, useReducedMotion } from "framer-motion";
 import {
   CalendarRange,
   ChartNoAxesCombined,
@@ -45,7 +44,6 @@ function applyTheme(mode: "dark" | "light") {
 }
 
 function NavItems({ onPick }: { onPick?: () => void }) {
-  const reduce = useReducedMotion();
   return (
     <nav className="flex flex-col gap-0.5" aria-label="Studio">
       {ITEMS.map((item) => (
@@ -62,22 +60,10 @@ function NavItems({ onPick }: { onPick?: () => void }) {
             cn("group relative flex h-11 items-center text-sm font-medium text-[var(--mut)]", isActive && "is-active text-[var(--ink)]")
           }
         >
-          {({ isActive }) => (
-            <>
-              <span className="rail-hit relative grid size-11 shrink-0 place-items-center">
-                {isActive && !reduce ? (
-                  <motion.span
-                    layoutId="nav-dot"
-                    className="absolute inset-0 rounded-full bg-[var(--navon)]"
-                    transition={{ type: "spring", stiffness: 520, damping: 42, mass: 0.7 }}
-                  />
-                ) : null}
-                {isActive && reduce ? <span className="absolute inset-0 rounded-full bg-[var(--navon)]" /> : null}
-                <item.icon className="relative shrink-0" size={18} strokeWidth={1.75} />
-              </span>
-              <span className="rail-label relative whitespace-nowrap">{item.label}</span>
-            </>
-          )}
+          <span className="rail-hit relative z-[1] grid size-11 shrink-0 place-items-center">
+            <item.icon className="relative shrink-0" size={18} strokeWidth={1.75} />
+          </span>
+          <span className="rail-label relative z-[1] overflow-hidden whitespace-nowrap">{item.label}</span>
         </NavLink>
       ))}
     </nav>
@@ -142,7 +128,7 @@ export function Shell() {
               <span className="rail-hit relative grid size-11 shrink-0 place-items-center">
                 {mode === "dark" ? <Sun size={18} className="relative shrink-0" /> : <Moon size={18} className="relative shrink-0" />}
               </span>
-              <span className="rail-label whitespace-nowrap">{mode === "dark" ? "Light paper" : "Dark paper"}</span>
+              <span className="rail-label relative z-[1] overflow-hidden whitespace-nowrap">{mode === "dark" ? "Light paper" : "Dark paper"}</span>
             </button>
           </div>
         </aside>
