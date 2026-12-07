@@ -224,7 +224,7 @@ async function handleAuth(req: Request, env: Env, pathname: string): Promise<Res
         await subscribe(token);
       }
       if (unified) await savePage(env, token, who);
-      const ok = new Response(null, { status: 303, headers: { Location: `${url.origin}/admin/dashboard`, "Set-Cookie": await sessionCookie(env, Date.now(), req) } });
+      const ok = new Response(null, { status: 303, headers: { Location: `${url.origin}/chat`, "Set-Cookie": await sessionCookie(env, Date.now(), req) } });
       return withCleared(ok);
     }
     // Same account? Compared by the account id, which both logins share (ig_user_id is app-scoped under Instagram Login).
@@ -317,11 +317,11 @@ async function route(req: Request, env: Env, ctx: ExecutionContext): Promise<Res
       const pw = String((await req.formData().catch(() => null))?.get("password") ?? "");
       const next = safeNext(url.searchParams.get("next"));
       if (!env.ADMIN_PASSWORD || pw !== env.ADMIN_PASSWORD) return loginPage("Wrong password.", req, next);
-      return new Response(null, { status: 303, headers: { Location: `${url.origin}${next ?? "/admin/dashboard"}`, "Set-Cookie": await sessionCookie(env, Date.now(), req) } });
+      return new Response(null, { status: 303, headers: { Location: `${url.origin}${next ?? "/chat"}`, "Set-Cookie": await sessionCookie(env, Date.now(), req) } });
     }
     if (pathname === "/login") {
       const next = safeNext(url.searchParams.get("next"));
-      return (await role(req, env)) === "admin" ? Response.redirect(`${url.origin}${next ?? "/admin/dashboard"}`, 302) : loginPage(null, req, next);
+      return (await role(req, env)) === "admin" ? Response.redirect(`${url.origin}${next ?? "/chat"}`, 302) : loginPage(null, req, next);
     }
     if (pathname === "/logout") return new Response(null, { status: 303, headers: { Location: "/login", "Set-Cookie": clearCookie } });
     if ((pathname === "/deauthorize" || pathname === "/data-deletion") && req.method === "POST") return handleRevoke(req, env, pathname);
